@@ -477,6 +477,7 @@ export class LayoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Abre directamente el mini chat y resetea las notificaciones */
   abrirChat(): void {
+    this.chatClosing = false;
     this.chatVisible = true;
     this.notificacionToastVisible = false;
     this.mensajesNoLeidos = 0;
@@ -485,6 +486,7 @@ export class LayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       clearTimeout(this.toastTimeoutRef);
       this.toastTimeoutRef = null;
     }
+    this.cdr.detectChanges();
     requestAnimationFrame(() => {
       this.scrollChatToBottom(false);
     });
@@ -1556,6 +1558,11 @@ export class LayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     if (isPlatformBrowser(this.platformId)) {
       setTimeout(() => this.ajustarContenidoSegunPantalla(), 1000);
+      if (this.webchatService.extraerCredencialesDeUrl()) {
+        setTimeout(() => {
+          this.abrirChat();
+        }, 300);
+      }
     }
     setTimeout(() => {
       this.preloader.hide();
