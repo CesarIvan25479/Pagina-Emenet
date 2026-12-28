@@ -1502,9 +1502,21 @@ export class LayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     this.puedeCargarMas = false;
     this.mostrarBotonCargarMas = false;
 
+    const credencialesUrl = isPlatformBrowser(this.platformId)
+      ? this.webchatService.extraerCredencialesDeUrl()
+      : null;
+
+    if (credencialesUrl) {
+      this.abrirChat();
+    }
+
     // Inicializar chat (cargar historial existente o pedir bienvenida real al bot sin mandar 'hola')
     this.botTyping = true;
-    this.webchatService.inicializarChat().subscribe({
+    this.webchatService.inicializarChat(
+      undefined,
+      credencialesUrl?.cliente || null,
+      credencialesUrl?.token || null
+    ).subscribe({
       next: (respuestas) => {
         this.botTyping = false;
         this.todosLosMensajes = [...(respuestas || [])];
@@ -1516,6 +1528,12 @@ export class LayoutComponent implements OnInit, AfterViewInit, OnDestroy {
         } else {
           this.puedeCargarMas = false;
           this.mensajesChat = [...this.todosLosMensajes];
+        }
+
+        // Capturar botones pendientes del último mensaje recibido
+        const ultimo = this.todosLosMensajes[this.todosLosMensajes.length - 1];
+        if (ultimo?.tipo === 'received' && ultimo.botones && ultimo.botones.length > 0) {
+          this.botonesPendientes = ultimo.botones;
         }
 
         this.cdr.detectChanges();

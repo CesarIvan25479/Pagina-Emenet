@@ -121,13 +121,36 @@ export class WebchatService {
     return `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
   }
 
+  /** Extrae cliente y token firmado (?cliente=01804&t=<hmac>) desde la URL si existen y son válidos */
+  extraerCredencialesDeUrl(): { cliente: string; token: string } | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      const cliente = (params.get('cliente') || '').trim().toUpperCase();
+      const token = (params.get('t') || params.get('token') || '').trim();
+      if (!cliente || !token) return null;
+      if (!/^[A-Z0-9]{4,10}$/i.test(cliente)) return null;
+      return { cliente, token };
+    } catch {
+      return null;
+    }
+  }
+
   /**
-   * Inicializa la sesión de chat: recupera el historial o genera el menú inicial del bot*/
-  inicializarChat(nombreVisitante?: string): Observable<WebchatMessage[]> {
+   * Inicializa la sesión de chat: recupera el historial o genera el menú inicial del bot.
+   * Si se recibe `cliente` + `token` firmado, el backend inicia sesión automáticamente.
+   */
+  inicializarChat(
+    nombreVisitante?: string,
+    cliente?: string | null,
+    token?: string | null
+  ): Observable<WebchatMessage[]> {
     return this.http
       .post<WebchatApiResponse>(`${this.baseUrl}/init`, {
         sessionId: this.sessionId,
         name: nombreVisitante || undefined,
+        cliente: cliente || undefined,
+        t: token || undefined,
       })
       .pipe(
         map((res) => {
