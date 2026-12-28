@@ -1453,6 +1453,12 @@ export class LayoutComponent implements OnInit, AfterViewInit, OnDestroy {
                 m.status = 'read';
               }
             }
+            for (const m of this.mensajesChat) {
+              if (m.tipo === 'sent' && (!m.isRead || m.status !== 'read')) {
+                m.isRead = true;
+                m.status = 'read';
+              }
+            }
           }
 
           if (hayNuevosRecibidos || unreadCount === 0) {
